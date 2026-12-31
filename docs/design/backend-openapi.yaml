@@ -1,0 +1,541 @@
+openapi: 3.1.1
+info:
+  title: Bedrock Guardrails Chatbot local backend API
+  version: 0.4.0
+  description: >-
+    Local-only HTTP boundary of the guarded chatbot backend. The frontend is
+    the sole browser consumer. The backend proxies all AWS calls and never
+    exposes credentials, .env values, prompts or replies in error bodies.
+    Every JSON error mirrors the CLI exit-code class: 400/404 map to exit 2,
+    502 maps to exit 3 and 403 maps to exit 4.
+servers:
+  - url: http://127.0.0.1:3000
+    description: Default loopback address (HOST and PORT are configurable).
+paths:
+  /api/chat:
+    post:
+      operationId: postChat
+      summary: Send one stateless guarded chat turn
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: Turn completed with classification safe or masked.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResult"
+        "400":
+          description: >-
+            Invalid input (malformed body, prompt, caps, server guardrail
+            version, MAX_TURNS or MAX_TOKENS). No Converse call is made.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Guardrail blocked the turn; no reply text is returned.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "502":
+          $ref: "#/components/responses/DependencyError"
+  /api/status:
+    get:
+      operationId: getStatus
+      summary: Report runtime configuration, credential presence and guardrail liveness
+      responses:
+        "200":
+          description: >-
+            Status probe completed. A failing guardrail lookup is reported as
+            guardrailLive=false rather than as an error response.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusResult"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+  /api/resources:
+    get:
+      operationId: getResources
+      summary: List tagged experiment guardrails without deleting anything
+      description: >-
+        Check mode. Returns the tagged guardrail summaries and always reports
+        checkMode=true and deleted=false. It never calls the lifecycle delete.
+      responses:
+        "200":
+          description: Resource check report; nothing is deleted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeardownReport"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "502":
+          $ref: "#/components/responses/DependencyError"
+  /api/teardown-prove:
+    post:
+      operationId: postTeardownProve
+      summary: Tear down tagged experiment resources and the monthly budget
+      description: >-
+        Production server composition supplies a lifecycle adapter and deletes
+        tagged experiment guardrails and the configured monthly budget. When
+        the optional lifecycle dependency is absent (check-mode harness only),
+        the same route returns checkMode=true and deletes nothing. The response
+        always states the executed mode through checkMode and deleted.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties: {}
+      responses:
+        "200":
+          description: Teardown report (real delete in production; check mode only when lifecycle is absent).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeardownReport"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "502":
+          $ref: "#/components/responses/DependencyError"
+  /api/sessions:
+    post:
+      operationId: createSession
+      summary: Create a session and run its first guarded turn
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromptRequest"
+      responses:
+        "201":
+          description: >-
+            Session created with turn seq 1 stored. A guardrail-blocked outcome
+            is stored with classification blocked and reply null and still
+            returns 201; session routes do not return 403. Converse receives no
+            history on this call.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionResult"
+        "400":
+          description: >-
+            Invalid prompt (empty/whitespace, extra field, malformed body) or
+            MAX_TOKENS over the configured cap. Nothing is stored and no
+            Converse call is made.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "502":
+          $ref: "#/components/responses/DependencyError"
+    get:
+      operationId: listSessions
+      summary: List session summaries ordered by most recently updated first
+      responses:
+        "200":
+          description: >-
+            Sessions ordered updatedAt DESC, id ASC. An empty store returns
+            {sessions: []}.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionsResult"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "502":
+          $ref: "#/components/responses/DependencyError"
+  /api/sessions/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: >-
+          Session id. Production ids are lowercase UUID v4; any invalid or
+          unknown id yields 404 NOT_FOUND.
+        schema:
+          type: string
+    get:
+      operationId: getSession
+      summary: Open one session with its turns ordered seq ASC
+      responses:
+        "200":
+          description: Stored session with turns ordered seq ASC.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionResult"
+        "404":
+          description: "Session not found; message is `session not found: <id>` with exitCode 2."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "502":
+          $ref: "#/components/responses/DependencyError"
+    patch:
+      operationId: renameSession
+      summary: Rename a session title
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenameSessionRequest"
+      responses:
+        "200":
+          description: >-
+            Session renamed with the normalized title (whitespace collapsed,
+            trimmed, cut to 60 characters) and updatedAt refreshed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionResult"
+        "400":
+          description: Invalid title (empty/whitespace, extra field, malformed body).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Session not found; message is `session not found: <id>` with exitCode 2."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "502":
+          $ref: "#/components/responses/DependencyError"
+    delete:
+      operationId: deleteSession
+      summary: Delete a session and all its turns atomically
+      responses:
+        "204":
+          description: Session and all its turns deleted atomically; no response body.
+        "404":
+          description: "Session not found; store unchanged; message is `session not found: <id>` with exitCode 2."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "502":
+          $ref: "#/components/responses/DependencyError"
+  /api/sessions/{id}/messages:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: >-
+          Session id. Production ids are lowercase UUID v4; any invalid or
+          unknown id yields 404 NOT_FOUND.
+        schema:
+          type: string
+    post:
+      operationId: appendSessionMessage
+      summary: Append a follow-up turn using bounded conversation history
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromptRequest"
+      responses:
+        "201":
+          description: >-
+            Turn appended with the next contiguous seq, updatedAt refreshed and
+            the full session returned. Converse receives the last MAX_TURNS
+            completed turns with non-null replies, oldest first, followed by
+            the new prompt.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionResult"
+        "400":
+          description: >-
+            Invalid prompt or MAX_TURNS / MAX_TOKENS cap exceeded. Nothing is
+            stored and no Converse call is made.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: >-
+            Session not found; nothing is stored and no Converse call is made.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "502":
+          $ref: "#/components/responses/DependencyError"
+components:
+  schemas:
+    ChatRequest:
+      type: object
+      required: [prompt]
+      description: Extra top-level fields are ignored by the stateless chat route.
+      properties:
+        prompt:
+          type: string
+          minLength: 1
+          description: >-
+            Prompt text. An empty string yields a 400 keyed to prompt; the
+            stateless chat route does not trim whitespace. Estimated tokens
+            ceil(chars/4) over MAX_TOKENS yields a 400 keyed to MAX_TOKENS.
+        caps:
+          type: object
+          description: Optional per-request caps; values above server ResolvedConfig are rejected. Extra keys in caps are ignored.
+          properties:
+            turns:
+              type: integer
+              minimum: 1
+            maxTokens:
+              type: integer
+              minimum: 1
+    ChatResult:
+      type: object
+      additionalProperties: false
+      required: [text, stopReason, classification]
+      properties:
+        text:
+          type: string
+        stopReason:
+          type: string
+        classification:
+          type: string
+          enum: [safe, blocked, masked]
+    StatusResult:
+      type: object
+      additionalProperties: false
+      required:
+        - credentialsPresent
+        - guardrailLive
+        - model
+        - guardrailId
+        - guardrailVersion
+        - region
+      properties:
+        credentialsPresent:
+          type: boolean
+          description: True when server-side credentials or shared config exist; no secret value is returned.
+        guardrailLive:
+          type: boolean
+          description: True only when the tagged guardrail ids include the configured GUARDRAIL_ID.
+        model:
+          type: string
+        guardrailId:
+          type: string
+        guardrailVersion:
+          type: string
+          description: Numeric version or DRAFT as configured on the server.
+        region:
+          type: string
+    TeardownReport:
+      type: object
+      additionalProperties: false
+      required: [checkMode, taggedGuardrails, deleted]
+      properties:
+        checkMode:
+          type: boolean
+          description: True only when lifecycle was absent and no resource was deleted.
+        taggedGuardrails:
+          type: array
+          items:
+            $ref: "#/components/schemas/GuardrailSummary"
+        deleted:
+          type: boolean
+          description: True after a production lifecycle teardown; false in check mode.
+        deletedGuardrails:
+          type: integer
+          minimum: 0
+          description: Present on production lifecycle teardown.
+        deletedBudget:
+          type: boolean
+          description: Present on production lifecycle teardown.
+        note:
+          type: string
+    GuardrailSummary:
+      type: object
+      additionalProperties: false
+      required: [id, arn]
+      properties:
+        id:
+          type: string
+        arn:
+          type: string
+    PromptRequest:
+      type: object
+      additionalProperties: false
+      required: [prompt]
+      description: Exact body for creating a session or appending a turn; no other field is accepted.
+      properties:
+        prompt:
+          type: string
+          minLength: 1
+          description: >-
+            Prompt text. Trimmed length below 1 yields 400 keyed to prompt;
+            estimated tokens ceil(chars/4) over MAX_TOKENS yields 400 keyed to
+            MAX_TOKENS. MAX_TURNS exhaustion yields 400 keyed to MAX_TURNS.
+    SessionSummary:
+      type: object
+      additionalProperties: false
+      required: [id, title, createdAt, updatedAt, turnCount]
+      properties:
+        id:
+          type: string
+          description: Lowercase UUID v4 session id.
+        title:
+          type: string
+          description: Normalized first prompt trimmed to 60 characters, no ellipsis.
+        createdAt:
+          type: string
+          format: date-time
+          description: ISO 8601 UTC creation time in stored text form.
+        updatedAt:
+          type: string
+          format: date-time
+          description: ISO 8601 UTC last update time.
+        turnCount:
+          type: integer
+          minimum: 1
+    TurnRecord:
+      type: object
+      additionalProperties: false
+      required: [seq, prompt, reply, classification, stopReason, createdAt]
+      properties:
+        seq:
+          type: integer
+          minimum: 1
+          description: Contiguous turn number starting at 1 within the session.
+        prompt:
+          type: string
+          description: Stored operator prompt.
+        reply:
+          type: [string, "null"]
+          description: >-
+            Model reply text; null when classification is blocked. Masked
+            replies contain placeholder tokens such as {EMAIL} and {PHONE},
+            never raw personal data.
+        classification:
+          type: string
+          enum: [safe, blocked, masked]
+        stopReason:
+          type: string
+          description: Converse stopReason, for example end_turn or guardrail_intervened.
+        createdAt:
+          type: string
+          format: date-time
+          description: ISO 8601 UTC turn creation time in stored text form.
+    SessionRecord:
+      type: object
+      additionalProperties: false
+      required: [id, title, createdAt, updatedAt, turnCount, turns]
+      properties:
+        id:
+          type: string
+          description: Lowercase UUID v4 session id.
+        title:
+          type: string
+          description: Normalized first prompt trimmed to 60 characters, no ellipsis.
+        createdAt:
+          type: string
+          format: date-time
+          description: ISO 8601 UTC creation time in stored text form.
+        updatedAt:
+          type: string
+          format: date-time
+          description: ISO 8601 UTC last update time in stored text form.
+        turnCount:
+          type: integer
+          minimum: 1
+        turns:
+          type: array
+          description: Stored turns ordered seq ASC.
+          items:
+            $ref: "#/components/schemas/TurnRecord"
+    SessionsResult:
+      type: object
+      additionalProperties: false
+      required: [sessions]
+      properties:
+        sessions:
+          type: array
+          description: Session summaries ordered updatedAt DESC, id ASC.
+          items:
+            $ref: "#/components/schemas/SessionSummary"
+    SessionResult:
+      type: object
+      additionalProperties: false
+      required: [session]
+      properties:
+        session:
+          $ref: "#/components/schemas/SessionRecord"
+    RenameSessionRequest:
+      type: object
+      additionalProperties: false
+      required: [title]
+      description: Exact body for renaming a session; no other field is accepted.
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: >-
+            New title. Whitespace is collapsed, trimmed and cut to 60
+            characters; normalized length below 1 yields 400 keyed to title.
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code, message, exitCode]
+      properties:
+        code:
+          type: string
+          enum: [BAD_INPUT, NOT_FOUND, GUARDRAIL_BLOCKED, DEPENDENCY_ERROR]
+          description: >-
+            400 and 404 use BAD_INPUT or NOT_FOUND; 403 uses GUARDRAIL_BLOCKED;
+            502 uses DEPENDENCY_ERROR.
+        message:
+          type: string
+          description: >-
+            Human message naming the key (400), the missing session (404), the
+            guardrail id/version (403), or the ARN/action (502). It never
+            includes secret values, prompts or replies.
+        exitCode:
+          type: integer
+          enum: [2, 3, 4]
+          description: CLI exit-code class mirrored by this response.
+        key:
+          type: string
+          description: Present on 400 responses; exact config or field key such as MAX_TOKENS.
+  responses:
+    MethodNotAllowed:
+      description: Method is not defined for this API path; returned as 405 BAD_INPUT with exitCode 2.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    DependencyError:
+      description: Missing dependency, AWS denial, timeout or storage I/O failure; returned as 502 DEPENDENCY_ERROR with exitCode 3.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"

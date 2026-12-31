@@ -1,0 +1,25 @@
+{
+  "name": "bedrock-guardrails-chatbot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Bedrock chatbot experiment with Guardrails. Root orchestrator for backend and frontend.",
+  "scripts": {
+    "test": "npm --prefix backend run test --",
+    "coverage": "npm --prefix backend run coverage --",
+    "mutation": "npm --prefix backend run mutation --",
+    "scenarios:check": "npm --prefix backend run scenarios:check --",
+    "format": "npm --prefix backend run format",
+    "format:write": "npm --prefix backend run format:write",
+    "lint": "npm --prefix backend run lint",
+    "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
+    "chat": "npm --prefix backend run chat --",
+    "guardrail": "npm --prefix backend run guardrail --",
+    "teardown": "npm --prefix backend run teardown --",
+    "server": "npm --prefix backend run server",
+    "backend:install": "npm --prefix backend ci",
+    "frontend:install": "npm --prefix frontend ci",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
+    "frontend:typecheck": "npm --prefix frontend run typecheck"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "name": "bedrock-guardrails-chatbot-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run tests/unit",
+    "test:component": "vitest run tests/component",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test --project=e2e",
+    "test:visual": "playwright test --project=visual",
+    "test:visual:update": "playwright test --project=visual --update-snapshots",
+    "test": "npm run test:unit && npm run test:component",
+    "test:storybook": "vitest run --project=storybook",
+    "test:live": "playwright test --config=playwright.live.config.ts",
+    "test:mutation": "stryker run",
+    "test:scenarios": "node scripts/scenarios-check.mjs",
+    "lint:tokens": "node scripts/token-lint.mjs"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.10.0",
+    "@phosphor-icons/react": "^2.1.10",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@storybook/addon-a11y": "11.1.2",
+    "@storybook/addon-vitest": "11.1.2",
+    "@storybook/react-vite": "11.1.2",
+    "@stryker-mutator/core": "10.3.0",
+    "@stryker-mutator/vitest-runner": "10.3.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^5.1.0",
+    "@vitest/browser-playwright": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
+    "jsdom": "31.3.0",
+    "storybook": "11.1.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.12",
+    "vitest": "5.1.2"
+  }
+}

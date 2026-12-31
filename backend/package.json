@@ -1,0 +1,41 @@
+{
+  "name": "bedrock-guardrails-chatbot-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Bedrock chatbot backend with Guardrails.",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node ./tests/run-tier.mjs",
+    "coverage": "node ./tests/coverage.mjs",
+    "mutation": "node ./tests/mutation.mjs",
+    "scenarios:check": "node ./tests/scenarios-check.mjs",
+    "format": "prettier --check .",
+    "format:write": "prettier --write .",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "chat": "tsx src/cli.ts chat",
+    "guardrail": "tsx src/cli.ts guardrail",
+    "teardown": "tsx src/cli.ts teardown",
+    "server": "tsx src/server/index.ts"
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^24.10.1",
+    "eslint": "^9.39.1",
+    "prettier": "^3.6.2",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.4",
+    "yaml": "2.9.1"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock": "^3.1189.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1189.0",
+    "@aws-sdk/client-budgets": "^3.1195.0",
+    "@hono/node-server": "2.2.0",
+    "hono": "5.0.7"
+  }
+}

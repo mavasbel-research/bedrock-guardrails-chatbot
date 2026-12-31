@@ -1,0 +1,190 @@
+{
+  "scenarios": [
+    {
+      "id": "F-U01",
+      "tier": "unit",
+      "requiresNegative": true
+    },
+    {
+      "id": "F-U02",
+      "tier": "unit",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-U03",
+      "tier": "unit",
+      "requiresNegative": true
+    },
+    {
+      "id": "F-U04",
+      "tier": "unit",
+      "requiresNegative": true
+    },
+    {
+      "id": "F-U05",
+      "tier": "unit",
+      "requiresNegative": true
+    },
+    {
+      "id": "F-U06",
+      "tier": "unit",
+      "requiresNegative": true
+    },
+    {
+      "id": "F-U07",
+      "tier": "unit",
+      "requiresNegative": true
+    },
+    {
+      "id": "F-U08",
+      "tier": "unit",
+      "requiresNegative": true
+    },
+    {
+      "id": "F-C01",
+      "tier": "component",
+      "requiresNegative": true
+    },
+    {
+      "id": "F-C02",
+      "tier": "component",
+      "requiresNegative": true
+    },
+    {
+      "id": "F-C03",
+      "tier": "component",
+      "requiresNegative": true
+    },
+    {
+      "id": "F-C04",
+      "tier": "component",
+      "requiresNegative": true
+    },
+    {
+      "id": "F-C05",
+      "tier": "component",
+      "requiresNegative": true
+    },
+    {
+      "id": "F-C06",
+      "tier": "component",
+      "requiresNegative": true
+    },
+    {
+      "id": "F-C07",
+      "tier": "component",
+      "requiresNegative": true
+    },
+    {
+      "id": "F-C08",
+      "tier": "component",
+      "requiresNegative": true
+    },
+    {
+      "id": "F-C09",
+      "tier": "component",
+      "requiresNegative": true
+    },
+    {
+      "id": "F-C10",
+      "tier": "component",
+      "requiresNegative": true
+    },
+    {
+      "id": "F-E01",
+      "tier": "e2e",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-E02",
+      "tier": "e2e",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-E03",
+      "tier": "e2e",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-E04",
+      "tier": "e2e",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-E05",
+      "tier": "e2e",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-E06",
+      "tier": "e2e",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-E07",
+      "tier": "e2e",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-E08",
+      "tier": "e2e",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-V01",
+      "tier": "visual",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-V02",
+      "tier": "visual",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-V03",
+      "tier": "visual",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-V04",
+      "tier": "visual",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-V05",
+      "tier": "visual",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-V06",
+      "tier": "visual",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-V07",
+      "tier": "visual",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-V08",
+      "tier": "visual",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-V09",
+      "tier": "visual",
+      "requiresNegative": false
+    },
+    {
+      "id": "F-V10",
+      "tier": "visual",
+      "requiresNegative": false
+    }
+  ],
+  "suites": {
+    "unit": "tests/unit",
+    "component": "tests/component",
+    "e2e": "tests/e2e/e2e.spec.ts",
+    "visual": "tests/e2e/visual.spec.ts"
+  }
+}

@@ -1,0 +1,10 @@
+.env
+node_modules/
+coverage/
+tmp/
+backend/store/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/reports/
+frontend/.stryker-tmp/

@@ -1,0 +1,216 @@
+/* Design tokens: primitive -> semantic -> component bindings (Hello Bonsai skin).
+   Authority: docs/design/sessions-frontend-design.fig */
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/Geist-400.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/Geist-500.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/Geist-600.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/GeistMono-400.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/GeistMono-500.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/Newsreader-500.ttf") format("truetype");
+}
+
+/* prettier-ignore */
+:root[data-theme="light"] {
+  --bg: #F6F4F1;
+  --fg: #000000;
+  --surface: #FFFFFF;
+  --on-surface: #000000;
+  --muted-fg: #5F6470;
+  --accent: #157A2B;
+  --accent-fill: #22AD01;
+  --on-accent: #FFFFFF;
+  --accent-soft: #E9F7E4;
+  --accent-soft-fg: #157A2B;
+  --danger-fg: #B91C1C;
+  --on-danger: #FFFFFF;
+  --danger-soft: #FDF0EE;
+  --danger-strip: #FDF0EE;
+  --danger-border: #F0B4AE;
+  --warning-fg: #B45309;
+  --warning-soft: #FDF3E7;
+  --warning-border: #F0C27D;
+  --pending-fg: #392BD5;
+  --pending-soft: #E3E1FB;
+  --border: #E8E6E3;
+  --focus-ring: #157A2B;
+  --surface-2: #F2F0ED;
+  --panel: #F6F4F1;
+  --sidebar-item-hover-bg: #EFEDEA;
+  --delete-confirm-bg: #FDF0EE;
+  --delete-confirm-fg: #B91C1C;
+  --delete-confirm-border: #F0B4AE;
+}
+/* prettier-ignore */
+:root[data-theme="dark"] {
+  --bg: #08080C;
+  --fg: #F6F4F1;
+  --surface: #141816;
+  --on-surface: #F6F4F1;
+  --muted-fg: #A7B0A8;
+  --accent: #5BE06D;
+  --accent-fill: #5BE06D;
+  --on-accent: #0C0C0E;
+  --accent-soft: #15321B;
+  --accent-soft-fg: #5BE06D;
+  --danger-fg: #FF8A80;
+  --on-danger: #1A0E0D;
+  --danger-soft: #2A1514;
+  --danger-strip: #3A1A1A;
+  --danger-border: #7A3B36;
+  --warning-fg: #F5B86A;
+  --warning-soft: #2B2114;
+  --warning-border: #7A5A2B;
+  --pending-fg: #A9A2FF;
+  --pending-soft: #1E1B3D;
+  --border: #2A322D;
+  --focus-ring: #5BE06D;
+  --surface-2: #1B211D;
+  --panel: #0C0C0E;
+  --sidebar-item-hover-bg: #141816;
+  --delete-confirm-bg: #141816;
+  --delete-confirm-fg: #FF8A80;
+  --delete-confirm-border: #7A3B36;
+}
+:root {
+  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Newsreader", Georgia, serif;
+  --sidebar-width: 280px;
+  --radius-card: 16px;
+  --radius-control: 10px;
+}
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-surface: var(--surface);
+  --color-on-surface: var(--on-surface);
+  --color-muted-fg: var(--muted-fg);
+  --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-fg: var(--accent-soft-fg);
+  --color-danger-fg: var(--danger-fg);
+  --color-on-danger: var(--on-danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-strip: var(--danger-strip);
+  --color-danger-border: var(--danger-border);
+  --color-warning-fg: var(--warning-fg);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-border: var(--warning-border);
+  --color-pending-fg: var(--pending-fg);
+  --color-pending-soft: var(--pending-soft);
+  --color-border: var(--border);
+  --color-focus-ring: var(--focus-ring);
+  --color-surface-2: var(--surface-2);
+  --color-panel: var(--panel);
+  --color-sidebar-hover: var(--sidebar-item-hover-bg);
+  --color-delete-confirm: var(--delete-confirm-bg);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
+  --radius-card: var(--radius-card);
+  --radius-control: var(--radius-control);
+}
+
+/* Base layer (element defaults and shared a11y helpers). */
+* {
+  box-sizing: border-box;
+}
+html {
+  font-size: 16px;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 30;
+  background: var(--surface);
+  color: var(--on-surface);
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.skip-link:focus {
+  top: 8px;
+}
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.composer textarea:focus-visible {
+  outline: none;
+}
+@keyframes pulse-bar {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.pulse {
+  animation: pulse-bar 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
